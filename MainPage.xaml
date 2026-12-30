@@ -1,0 +1,249 @@
+<Page
+    x:Class="LumiaMapsJP.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:maps="using:Windows.UI.Xaml.Controls.Maps"
+    RequestedTheme="Light"
+    Background="#1A1A1A">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Full-screen native MapControl backed by Google Maps JP raster tiles -->
+        <maps:MapControl x:Name="Map" Grid.Row="0" Style="None" ZoomLevel="14" LandmarksVisible="False"
+                         Margin="0,0,0,-40"
+                         MapTapped="Map_MapTapped" MapHolding="Map_MapHolding"/>
+
+        <!-- Top Metro Chrome: Header + Search + Banner + Results -->
+        <Grid x:Name="TopSearchArea" Grid.Row="0" VerticalAlignment="Top">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="#F51A1A1A"
+                    BorderBrush="{ThemeResource SystemControlBackgroundAccentBrush}" BorderThickness="0,0,0,2"
+                    Padding="10,5,10,8">
+                <StackPanel>
+                    <TextBlock Text="LUMIA MAPS JP" FontSize="10" FontWeight="SemiBold"
+                               CharacterSpacing="160" Foreground="#B3B3B3" Margin="0,0,0,4"/>
+                    <Grid Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="42"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Grid.ColumnSpan="2" Background="#FFFFFF" CornerRadius="0"/>
+                        <TextBox x:Name="SearchBox" Grid.Column="0" PlaceholderText="場所・駅・お店・座標"
+                                 BorderThickness="0" Background="Transparent" Foreground="#111111"
+                                 FontSize="15" VerticalAlignment="Center" Margin="6,0,0,0"
+                                 KeyDown="SearchBox_KeyDown" TextChanged="SearchBox_TextChanged"/>
+                        <Button x:Name="ClearButton" Grid.Column="1" Content="&#xE711;" FontFamily="Segoe MDL2 Assets"
+                                FontSize="13" Background="Transparent" BorderThickness="0" Foreground="#555555"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                Visibility="Collapsed" Click="ClearButton_Click"/>
+                        <Button Grid.Column="2" Content="&#xE721;" FontFamily="Segoe MDL2 Assets"
+                                FontSize="16" Background="{ThemeResource SystemControlBackgroundAccentBrush}"
+                                Foreground="White" BorderThickness="0"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                Click="SearchButton_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Status / Route Banner -->
+            <Border x:Name="BannerBorder" Grid.Row="1"
+                    Background="{ThemeResource SystemControlBackgroundAccentBrush}"
+                    Padding="12,8" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="BannerText" Grid.Column="0" Foreground="White" FontSize="13"
+                               FontWeight="SemiLight" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <Button x:Name="StartNavButton" Grid.Column="1" Content="案内開始" Foreground="White"
+                            Background="#107C10" BorderThickness="0" FontSize="12" FontWeight="SemiBold"
+                            Padding="12,6" Margin="8,0,4,0" Click="StartNavButton_Click" Visibility="Collapsed"/>
+                    <Button x:Name="BannerClearButton" Grid.Column="2" Content="クリア" Foreground="White"
+                            Background="#33000000" BorderThickness="0" FontSize="12" Padding="10,6"
+                            Click="ClearRouteButton_Click" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+
+            <!-- Full-width Metro Search Results List -->
+            <Border x:Name="ResultsPanel" Grid.Row="2" Background="#FAFFFFFF"
+                    BorderBrush="#1A1A1A" BorderThickness="0,0,0,2" MaxHeight="340"
+                    Visibility="Collapsed">
+                <ListView x:Name="ResultsList" IsItemClickEnabled="True" ItemClick="ResultsList_ItemClick">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="MinHeight" Value="0"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Rectangle Grid.Column="0" Fill="{ThemeResource SystemControlBackgroundAccentBrush}"/>
+                                <StackPanel Grid.Column="1" Margin="10,9,8,9">
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="#111111" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Address}" FontSize="12"
+                                               Foreground="#555555" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="{Binding DistanceLabel}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{ThemeResource SystemControlForegroundAccentBrush}" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding Source}" FontSize="9" CharacterSpacing="80"
+                                               Foreground="#777777" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Border>
+        </Grid>
+
+        <!-- Active Turn-by-Turn Navigation Top Banner (Metro Green) -->
+        <Border x:Name="NavTopBanner" Grid.Row="0" VerticalAlignment="Top"
+                Background="#107C10" BorderBrush="#0B5A0B" BorderThickness="0,0,0,3"
+                Padding="12,10" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="42"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="NavArrowText" Grid.Column="0" Text="↑" FontSize="34" FontWeight="SemiLight"
+                           Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0">
+                    <TextBlock x:Name="NavDistanceText" Text="-- m" FontSize="28" FontWeight="Light" Foreground="White"/>
+                    <TextBlock x:Name="NavInstructionText" Text="案内を開始しました" FontSize="13" Foreground="#E8F5E9" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button x:Name="VoiceToggleButton" Grid.Column="2" Content="&#xE767;" FontFamily="Segoe MDL2 Assets"
+                        FontSize="18" Background="#26000000" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Click="VoiceToggleButton_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Bottom Overlay Stack: Zoom Squares auto-sit above PlaceCard -->
+        <StackPanel Grid.Row="0" VerticalAlignment="Bottom">
+            <StackPanel x:Name="ZoomPanel" HorizontalAlignment="Right" Margin="0,0,10,10">
+                <Button Content="＋" Width="40" Height="40" Margin="0,0,0,2"
+                        Background="#EB1A1A1A" Foreground="White"
+                        BorderBrush="#44FFFFFF" BorderThickness="1"
+                        FontSize="18" FontWeight="Light" Click="ZoomIn_Click"/>
+                <Button Content="－" Width="40" Height="40"
+                        Background="#EB1A1A1A" Foreground="White"
+                        BorderBrush="#44FFFFFF" BorderThickness="1"
+                        FontSize="18" FontWeight="Light" Click="ZoomOut_Click"/>
+            </StackPanel>
+
+            <!-- Edge-to-Edge Metro Dark Place Card -->
+            <Border x:Name="PlaceCard" Background="#F51A1A1A"
+                    BorderBrush="{ThemeResource SystemControlBackgroundAccentBrush}" BorderThickness="0,3,0,0"
+                    Padding="14,10,14,12" Visibility="Collapsed">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="PlaceTitle" Grid.Column="0" FontSize="20" FontWeight="SemiLight"
+                                   Foreground="White" TextWrapping="Wrap" MaxLines="2"/>
+                        <Button Grid.Column="1" Content="&#xE711;" FontFamily="Segoe MDL2 Assets"
+                                Background="Transparent" BorderThickness="0" Foreground="#CCCCCC"
+                                Padding="8,4" FontSize="13" VerticalAlignment="Top" Click="ClosePlaceCard_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="PlaceAddress" FontSize="12" Foreground="#BBBBBB"
+                               TextWrapping="Wrap" MaxLines="2" Margin="0,3,0,10"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="車ルート" Height="38" HorizontalAlignment="Stretch"
+                                Background="{ThemeResource SystemControlBackgroundAccentBrush}"
+                                Foreground="White" BorderThickness="0" FontSize="13" FontWeight="SemiBold"
+                                Click="DriveRoute_Click"/>
+                        <Button Grid.Column="2" Content="徒歩" Height="38" HorizontalAlignment="Stretch"
+                                Background="Transparent" Foreground="White"
+                                BorderBrush="#FFFFFF" BorderThickness="2" FontSize="13"
+                                Click="WalkRoute_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Row 1: Classic Windows Phone / Metro Bottom Command Bar (covers MapControl negative margin cleanly) -->
+        <Border x:Name="BottomCommandBar" Grid.Row="1" Background="#1A1A1A"
+                BorderBrush="#333333" BorderThickness="0,1,0,0" Height="52">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="LayerButton" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Click="LayerButton_Click">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE81E;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                   Foreground="White" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="LayerLabel" Text="地図" FontSize="10"
+                                   Foreground="#CCCCCC" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Background="Transparent" BorderThickness="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Click="LocateButton_Click">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE81D;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                   Foreground="{ThemeResource SystemControlForegroundAccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="現在地" FontSize="10"
+                                   Foreground="#CCCCCC" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Background="Transparent" BorderThickness="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Click="SettingsButton_Click">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                   Foreground="White" HorizontalAlignment="Center"/>
+                        <TextBlock Text="設定" FontSize="10"
+                                   Foreground="#CCCCCC" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Row 1 (Navigation Mode): Metro Dark Navigation Footer Bar -->
+        <Border x:Name="NavBottomBar" Grid.Row="1" Background="#1A1A1A"
+                BorderBrush="#107C10" BorderThickness="0,3,0,0" Height="62"
+                Padding="14,0" Visibility="Collapsed">
+            <Grid VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="NavEtaText" Text="残り --分" FontSize="22" FontWeight="Light" Foreground="White"/>
+                    <TextBlock x:Name="NavRemainingText" Text="残り -- km" FontSize="12" Foreground="#4CAF50"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="終了" Background="#C42B1C" Foreground="White" BorderThickness="0"
+                        FontSize="13" FontWeight="SemiBold" Padding="18,9" Click="StopNavButton_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

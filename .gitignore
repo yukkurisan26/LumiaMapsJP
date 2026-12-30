@@ -1,0 +1,15 @@
+# Do not commit local API credentials or build outputs
+Config/*.local.txt
+bin/
+obj/
+pack-arm/
+pack-public/
+*.log
+*.appx
+*.appxbundle
+*.pfx
+*.cer
+*.key
+*.user
+*.suo
+.vs/
