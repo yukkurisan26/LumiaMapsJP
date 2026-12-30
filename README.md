@@ -23,25 +23,11 @@ UTF-8 での日本語検索、BRouter（TLS 1.2）による車・徒歩ルート
 ## テスト済みの端末
 - Microsoft Lumia 950（Snapdragon 808 / 3GB RAM / Windows 10 Mobile 1709）
 
-## インストール
-1. [Releases](../../releases) から `LumiaMaps.JP.appx` をダウンロード
-2. 開発者モードを有効にする
-3. `WinAppDeployCmd.exe` または Device Portal 等からインストール
-
-※ このリポジトリは **Private** 用です。Releases の `LumiaMaps.JP.appx` にはローカル用 Yahoo! Client ID が同梱されているため、**リポジトリを Public に切り替える前には必ず該当 Release を削除し、Client ID を再発行してください。**  
-※ 自己署名証明書で署名されています。端末環境によっては自身の証明書で再署名してインストールしてください。
-
 ## ビルド方法
 ### 環境
 - Visual Studio 2017/2019/2022（UWP 開発ワークロード）または Build Tools
 - Windows 10 SDK（`10.0.17763.0`）
 - 対象: Windows 10 Mobile 1703（MinVersion `10.0.15063.0`）
 
-### Yahoo! Client ID を任意で内蔵してビルドする場合
-1. [Yahoo! デベロッパーネットワーク](https://developer.yahoo.co.jp/) で Client ID（ID連携を利用しない）を取得
-2. `Config/yahoo.local.txt` に Client ID のみ保存（`.gitignore` 対象のため Git には入りません）
-3. `Release | ARM` でビルド（`/p:PublicBuild=true` を付けると `yahoo.local.txt` を除外してビルド可能）
-
 ## 注意事項
 - 非公式の個人プロジェクトです。ルート案内・地図情報の正確性は保証されませんので、実際の運転・歩行時は交通標識や周囲の安全を優先してください。
-- 外部タイル・検索・ルート API の利用にあたっては、各サービスの利用規約・制限に従ってください。
